@@ -1,0 +1,6 @@
+{
+  "name": "Mopsz Kondi",
+  "description": "Vicces, rajzfilmes fizikás labdapattogtató játék egy edzőtrikós mopsz kutyával.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
