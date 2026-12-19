@@ -77,6 +77,7 @@ function BetyarPortrait() {
 
 export default function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const bgVideoRef = useRef<HTMLVideoElement | null>(null);
   const engineRef = useRef<PugGymEngine | null>(null);
   const soundRef = useRef<SoundEngine | null>(null);
 
@@ -107,13 +108,24 @@ export default function App() {
     });
     engineRef.current = engine;
 
+    const ensureVideoPlaying = () => {
+      const video = bgVideoRef.current;
+      if (video && video.paused) {
+        video.play().catch(() => {});
+      }
+    };
+    ensureVideoPlaying();
+    document.addEventListener('visibilitychange', ensureVideoPlaying);
+
     return () => {
+      document.removeEventListener('visibilitychange', ensureVideoPlaying);
       engine.destroy();
       engineRef.current = null;
     };
   }, []);
 
   const handleStart = () => {
+    bgVideoRef.current?.play().catch(() => {});
     engineRef.current?.startNewGame();
   };
 
@@ -139,7 +151,26 @@ export default function App() {
 
   return (
     <main className="relative h-screen w-screen overflow-hidden bg-[#FFF8EE] text-[#1E293B]">
-      {/* Isolated 60fps Canvas Container */}
+      {/* Looping Cartoon Gym Pug Background Video */}
+      <video
+        ref={bgVideoRef}
+        src="/assets/aistudio/A_cute_cartoon_pug_with_a_blue_bow_tie_dances_happily_in_a_colorful_gym__bouncing_a_ball_on_his_head__wagging_his_tail__funny_and_cheerful__smooth_animation_e04ca5ac.mp4"
+        poster="/assets/aistudio/betyar_maci_d85350c8.jpeg"
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+      />
+      {/* Subtle contrast scrim so foreground ball, bones, dumbbells, and Betyár pop clearly */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-[#0F172A]/12"
+        aria-hidden="true"
+      />
+
+      {/* Isolated 60fps Transparent Canvas Container */}
       <div className="absolute inset-0">
         <canvas
           ref={canvasRef}

@@ -19,7 +19,7 @@ export default defineConfig(() => {
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
           'assets/aistudio/betyar1_958ed8f5.jpg',
-          'assets/aistudio/hatterbetyar_f730fd26.webp',
+          'assets/aistudio/betyar_maci_d85350c8.jpeg',
         ],
         manifest: {
           id: '/',
@@ -53,7 +53,8 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,jpg,webp,svg,woff,woff2}'],
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,webp,svg,woff,woff2}'],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

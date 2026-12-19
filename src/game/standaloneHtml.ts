@@ -840,15 +840,28 @@ export function buildStandaloneHtml(betyarPhotoDataUrl = '', bgPhotoDataUrl = ''
       function drawBg() {
         if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
           var iw = bgImg.naturalWidth, ih = bgImg.naturalHeight;
-          var sc = Math.max(logicalW / iw, floorY / ih);
-          var dw = iw * sc, dh = ih * sc;
-          var dx = (logicalW - dw) * 0.5, dy = (floorY - dh) * 0.5;
           ctx.save();
           ctx.beginPath();
           ctx.rect(0, 0, logicalW, floorY);
           ctx.clip();
+          var cx = logicalW * 0.5, cy = floorY * 0.48;
+          var rayR = Math.hypot(logicalW, floorY);
+          for (var ri = 0; ri < 24; ri++) {
+            var a0 = (ri * Math.PI * 2) / 24;
+            var a1 = ((ri + 1) * Math.PI * 2) / 24;
+            ctx.fillStyle = ri % 2 === 0 ? '#FCE068' : '#7FD3EA';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(a0) * rayR, cy + Math.sin(a0) * rayR);
+            ctx.lineTo(cx + Math.cos(a1) * rayR, cy + Math.sin(a1) * rayR);
+            ctx.closePath();
+            ctx.fill();
+          }
+          var sc = floorY / ih;
+          var dw = iw * sc, dh = ih * sc;
+          var dx = (logicalW - dw) * 0.5, dy = 0;
           ctx.drawImage(bgImg, dx, dy, dw, dh);
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.12)';
           ctx.fillRect(0, 0, logicalW, floorY);
           ctx.restore();
         } else {
@@ -1114,14 +1127,17 @@ export function buildStandaloneHtml(betyarPhotoDataUrl = '', bgPhotoDataUrl = ''
 </html>`;
 }
 
-function loadImageDataUrl(src: string, targetW: number, targetH: number, quality: number): Promise<string> {
+function loadImageDataUrl(src: string, maxDim: number, quality: number): Promise<string> {
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
       try {
+        const iw = img.naturalWidth || maxDim;
+        const ih = img.naturalHeight || maxDim;
+        const scale = Math.min(1, maxDim / Math.max(iw, ih));
         const c = document.createElement('canvas');
-        c.width = targetW;
-        c.height = targetH;
+        c.width = Math.max(1, Math.round(iw * scale));
+        c.height = Math.max(1, Math.round(ih * scale));
         const g = c.getContext('2d');
         if (!g) {
           resolve('');
@@ -1140,8 +1156,8 @@ function loadImageDataUrl(src: string, targetW: number, targetH: number, quality
 
 export async function downloadStandaloneHtml(): Promise<void> {
   const [betyarDataUrl, bgDataUrl] = await Promise.all([
-    loadImageDataUrl('/assets/aistudio/betyar1_958ed8f5.jpg', 360, 270, 0.85),
-    loadImageDataUrl('/assets/aistudio/hatterbetyar_f730fd26.webp', 800, 450, 0.78),
+    loadImageDataUrl('/assets/aistudio/betyar1_958ed8f5.jpg', 360, 0.85),
+    loadImageDataUrl('/assets/aistudio/betyar_maci_d85350c8.jpeg', 720, 0.8),
   ]);
   const html = buildStandaloneHtml(betyarDataUrl, bgDataUrl);
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });

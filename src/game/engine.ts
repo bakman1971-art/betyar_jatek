@@ -5,7 +5,6 @@ const HIGH_SCORE_KEY = 'mopsz_kondi_highscore_v1';
 const LOGICAL_HEIGHT = 680;
 const FLOOR_HEIGHT = 86;
 const BETYAR_PHOTO_SRC = '/assets/aistudio/betyar1_958ed8f5.jpg';
-const BG_PHOTO_SRC = '/assets/aistudio/hatterbetyar_f730fd26.webp';
 
 function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
@@ -83,7 +82,6 @@ export class PugGymEngine {
   private lastTimestamp = 0;
   private resizeObserver: ResizeObserver | null = null;
   private betyarImg: HTMLImageElement;
-  private bgImg: HTMLImageElement;
   private lastPublishedScore = -1;
   private lastPublishedLives = -1;
   private lastPublishedLevel = -1;
@@ -105,8 +103,6 @@ export class PugGymEngine {
 
     this.betyarImg = new Image();
     this.betyarImg.src = BETYAR_PHOTO_SRC;
-    this.bgImg = new Image();
-    this.bgImg.src = BG_PHOTO_SRC;
 
     try {
       const saved = Number(localStorage.getItem(HIGH_SCORE_KEY) || '0');
@@ -754,6 +750,9 @@ export class PugGymEngine {
     const scaleY = this.canvas.height / this.logicalHeight;
 
     ctx.save();
+    // Clear full backing buffer in pixel space so screen shake never leaves edge trails
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
 
     if (this.shakeTime > 0) {
@@ -777,38 +776,11 @@ export class PugGymEngine {
     const h = this.logicalHeight;
     const fy = this.floorY;
 
-    if (this.bgImg.complete && this.bgImg.naturalWidth > 0) {
-      const iw = this.bgImg.naturalWidth;
-      const ih = this.bgImg.naturalHeight;
-      const scale = Math.max(w / iw, fy / ih);
-      const dw = iw * scale;
-      const dh = ih * scale;
-      const dx = (w - dw) * 0.5;
-      const dy = (fy - dh) * 0.5;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, w, fy);
-      ctx.clip();
-      ctx.drawImage(this.bgImg, dx, dy, dw, dh);
-      // Subtle veil so foreground ball, bones, and Betyár pop clearly
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
-      ctx.fillRect(0, 0, w, fy);
-      ctx.restore();
-    } else {
-      // Fallback gradient while background image loads
-      const wallGrad = ctx.createLinearGradient(0, 0, 0, fy);
-      wallGrad.addColorStop(0, '#EAF4FF');
-      wallGrad.addColorStop(0.55, '#FFF8EE');
-      wallGrad.addColorStop(1, '#F6EAD7');
-      ctx.fillStyle = wallGrad;
-      ctx.fillRect(0, 0, w, fy);
-    }
-
-    // Polished wooden gym floor
+    // Keep upper area transparent so the looping background video renders smoothly behind the game.
+    // Polished semi-translucent wooden gym floor marks the playable drop boundary clearly.
     const floorGrad = ctx.createLinearGradient(0, fy, 0, h);
-    floorGrad.addColorStop(0, '#E3A869');
-    floorGrad.addColorStop(1, '#C68244');
+    floorGrad.addColorStop(0, 'rgba(227, 168, 105, 0.72)');
+    floorGrad.addColorStop(1, 'rgba(198, 130, 68, 0.88)');
     ctx.fillStyle = floorGrad;
     ctx.fillRect(0, fy, w, h - fy);
 
